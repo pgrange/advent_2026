@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+
+usage() {
+  echo "$0 [-highest|-lowest]" >&2
+  echo >&2
+  echo "$@" >&2
+  exit 1
+}
+
+count() {
+  sort | uniq -c
+}
+
+take_highest() {
+  local nb="$1"
+  sort -n  | tail -"$nb"
+}
+
+take_lowest() {
+  local nb="$1"
+  sort -n  | head -"$nb"
+}
+
+values() {
+  tr -s ' ' | cut -d' ' -f3
+}
+
+multiply() {
+  local operation=""
+  read operation
+  while read value
+  do
+    operation="$operation $value *"
+  done
+  echo "$operation p" | dc
+}
+
+case "$#" in
+  0)
+    take=take_highest
+  ;;
+  1)
+    case "$1" in
+      -highest)
+        take=take_highest
+        ;;
+      -lowest)
+        take=take_lowest
+        ;;
+      *)
+        usage invalid option "$1"
+        ;;
+    esac
+    ;;
+  *)
+    usage too many parameters
+esac
+
+count | $take 3 | values | multiply
