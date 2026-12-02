@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+
+pattern=roygbv
+distance=0
+
+position=r
+remaining=oygvb
+
+execute() {
+  local instruction="$1"
+  local path="$2"
+  distance=$(( $(echo -n "$path" | sed -e "s/$instruction.*//" | wc -c ) + 1 ))
+  remaining=$(echo -n "$path" | sed -e "s/.*$instruction//")
+  echo "$distance $remaining"
+}
+
+while read -N 1 instruction
+do
+  [[ "$instruction" == [roygbv] ]] || break
+  read -a result <<< $(execute $instruction $remaining$pattern)
+  distance=$(( distance + result[0] ))
+  remaining=${result[1]}
+done
+
+echo $distance
